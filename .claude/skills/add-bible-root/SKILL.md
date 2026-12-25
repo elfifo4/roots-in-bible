@@ -87,10 +87,12 @@ What it does:
    `roots-index.json` changed. If the script warned that the index was not updated, run
    `./gradlew -q :tools:run --args=index` yourself. Then run
    `./gradlew -q :tools:run --args="check <root> ..."`: every verse must exist in `text/`, every
-   word index must be in range, and the root's line in the index must be current.
+   word index must be in range and point at a word that looks like the root, and the root's line in
+   the index must be current. For a word that is right but does not show the root's letters (`קח` of
+   לקח), look at the verse first and then add it to `tools/irregular-words.txt`.
 5. Commit and push to `master` only if the user asked. The commit message follows the repo's
    style: `הוספת שורש ס-פ-ק` (for several roots: `הוספת שורשים ס-פ-ק, ש-פ-ק`). Stage only the
-   root files, `roots-index.json` and the skill. `.idea/` changes are never part of it.
+   root files, `roots-index.json`, `tools/irregular-words.txt` if you added to it, and the skill. `.idea/` changes are never part of it.
 
 ## Auditing existing files
 
@@ -107,6 +109,10 @@ at a neighboring word (≤3 away) that is not one of the Dicta hit words. Then a
 index changes and keep everything else in the file. The first full audit (2026-09-23) fixed
 98 such verses in 72 roots. They came from ketiv/qere, Ha'azinu's layout, the Ten Commandments'
 numbering, and ketiv joined by a makaf (`אֶת־החצי (הַחִצִּים)`).
+
+The rule does not hold where the file numbers the verses differently from the app: "the same verse" is
+then another verse. That audit re-indexed 8 entries inside the wrong verse of שמות כ and דברים ה. So
+in such a chapter move the verse first, and only then compare words.
 
 After changing any root file by hand or from an audit, run `./gradlew -q :tools:run --args=index`
 (total / diff_verses may have changed) and commit `roots-index.json` with it.
@@ -131,7 +137,16 @@ Word numbering on the site, in `tools/` and in `AppText._words` is the same: spl
 (NBSP included) and makaf; a token with no Hebrew letter (a paseq, or the NBSP gap between the
 halves of a verse in תהילים/משלי/איוב) belongs to the previous word.
 
-`./gradlew -q :tools:run --args=check` checks all roots. Known problems as of 2026-09-24 (not
-fixed): the Ten Commandments (שמות כ, דברים ה) use a different verse division than the app's
-text; 4 off-by-one indexes (איוב יח:טו, זכריה יב:יא, ירמיהו נא:ג, שמואל א כד:ח); פצצ has
-total/diff_verses 4 for a list of 3; `שׂה` and `שׂק` hold the same list.
+`./gradlew -q :tools:run --args=check` checks all roots, `formatted/` against `minified/` included, and
+must end with `OK`. Besides the ranges it looks at the word itself: the root's strong letters have to
+appear in it (`tools/src/main/kotlin/WordFit.kt`). That is what finds a wrong verse whose word index
+happens to exist, such as √שבת on "ששת ימים תעבד ועשית" (fixed 2026-12-25, with the rest of שמות כ and
+דברים ה and 29 other verses, most of them where a ketiv and its qere, or האזינו, are divided differently).
+`tools/irregular-words.txt` lists the words that are allowed to break the rule. One part of that list is
+probably mistakes that came with the original data (√בית on תעצבו), kept as they were: whether to drop
+them is the user's call.
+
+What the check cannot see: a word of another root that does contain the letters. Many files were built by
+matching letters and hold such words (√לשמ on שלשים, √ברמ on הדברים, √תהה on תהיה), and `שׂה` and `שׂק`
+hold one and the same list, mostly of שום and שם. A shift by one inside a verse is reported about 97 times
+in 100; what slips through is mostly in roots with at most one strong letter (הוא, יונ).
