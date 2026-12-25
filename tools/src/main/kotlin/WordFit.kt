@@ -55,7 +55,8 @@ fun readIrregularWords(): Map<String, Set<String>> {
     val words = mutableMapOf<String, Set<String>>()
     File(IRREGULAR_WORDS).readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.forEach { line ->
         val root = line.substringBefore(':').trim()
-        val listed = line.substringAfter(':').split(' ').filter { it.isNotEmpty() }
+        val listed = line.substringAfter(':', "").split(Regex("\\s+")).map(::bareLetters).filter { it.isNotEmpty() }
+        require(listed.isNotEmpty()) { "$IRREGULAR_WORDS: expected \"root: word word …\", got \"$line\"" }
         words[root] = words[root].orEmpty() + listed
     }
     return words

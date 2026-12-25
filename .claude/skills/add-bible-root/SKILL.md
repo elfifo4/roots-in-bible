@@ -92,7 +92,7 @@ What it does:
    לקח), look at the verse first and then add it to `tools/irregular-words.txt`.
 5. Commit and push to `master` only if the user asked. The commit message follows the repo's
    style: `הוספת שורש ס-פ-ק` (for several roots: `הוספת שורשים ס-פ-ק, ש-פ-ק`). Stage only the
-   root files, `roots-index.json` and the skill. `.idea/` changes are never part of it.
+   root files, `roots-index.json`, `tools/irregular-words.txt` if you added to it, and the skill. `.idea/` changes are never part of it.
 
 ## Auditing existing files
 
@@ -141,7 +141,12 @@ halves of a verse in תהילים/משלי/איוב) belongs to the previous wor
 must end with `OK`. Besides the ranges it looks at the word itself: the root's strong letters have to
 appear in it (`tools/src/main/kotlin/WordFit.kt`). That is what finds a wrong verse whose word index
 happens to exist, such as √שבת on "ששת ימים תעבד ועשית" (fixed 2026-12-25, with the rest of שמות כ and
-דברים ה and 26 other verses, most of them where a ketiv and its qere, or האזינו, are divided differently).
+דברים ה and 29 other verses, most of them where a ketiv and its qere, or האזינו, are divided differently).
 `tools/irregular-words.txt` lists the words that are allowed to break the rule. One part of that list is
 probably mistakes that came with the original data (√בית on תעצבו), kept as they were: whether to drop
-them is the user's call. `שׂה` and `שׂק` hold the same list, of words of שום and שם.
+them is the user's call.
+
+What the check cannot see: a word of another root that does contain the letters. Many files were built by
+matching letters and hold such words (√לשמ on שלשים, √ברמ on הדברים, √תהה on תהיה), and `שׂה` and `שׂק`
+hold one and the same list, mostly of שום and שם. A shift by one inside a verse is reported about 97 times
+in 100; what slips through is nearly all in roots of weak letters (הוא, יונ).
