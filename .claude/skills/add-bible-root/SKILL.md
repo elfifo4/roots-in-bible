@@ -149,4 +149,4 @@ them is the user's call.
 What the check cannot see: a word of another root that does contain the letters. Many files were built by
 matching letters and hold such words (√לשמ on שלשים, √ברמ on הדברים, √תהה on תהיה), and `שׂה` and `שׂק`
 hold one and the same list, mostly of שום and שם. A shift by one inside a verse is reported about 97 times
-in 100; what slips through is nearly all in roots of weak letters (הוא, יונ).
+in 100; what slips through is mostly in roots with at most one strong letter (הוא, יונ).

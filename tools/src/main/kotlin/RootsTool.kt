@@ -134,6 +134,7 @@ fun check(only: Set<String>): Boolean {
     for (root in roots) {
         if (!root.name.startsWith(root.letter)) problems += "${root.name}: in folder ${root.letter}"
         if (bareLetters(root.root) != bareLetters(root.name)) problems += "${root.name}: the file says its root is ${root.root}"
+        if (root.list.isEmpty()) problems += "${root.name}: no occurrences"
         val words = root.list.sumOf { it.w.size }
         if (root.total != words || root.diffVerses != root.list.size) {
             problems += "${root.name}: total=${root.total} diff_verses=${root.diffVerses}, " +
@@ -199,4 +200,5 @@ private fun differences(minified: RootFile, formatted: RootFile?): List<String> 
     val same = minified.root == formatted.root && minified.total == formatted.total &&
             minified.diffVerses == formatted.diffVerses && minified.list == formatted.list
     if (!same) add("${minified.name}: formatted/ and minified/ differ")
+    if (formatted.letter != minified.letter) add("${minified.name}: in formatted/${formatted.letter}, not formatted/${minified.letter}")
 }
