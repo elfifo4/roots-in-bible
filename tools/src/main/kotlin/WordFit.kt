@@ -21,7 +21,11 @@ private val FINAL_LETTERS = mapOf('ך' to 'כ', 'ם' to 'מ', 'ן' to 'נ', 'ף'
 
 /** Only the letters, with no final forms: "הַשַּׁבָּ֖ת" is "השבת", "יוֹם" is "יומ". */
 fun bareLetters(word: String): String =
-    word.filter { it in 'א'..'ת' }.map { FINAL_LETTERS[it] ?: it }.joinToString("")
+    withoutFinalLetters(word.filter { it in 'א'..'ת' })
+
+fun withoutFinalLetters(word: String): String = word.map { FINAL_LETTERS[it] ?: it }.joinToString("")
+
+fun hasFinalLetter(word: String): Boolean = word.any { it in FINAL_LETTERS }
 
 /** [root] and [word] are given as [bareLetters]. */
 fun fitsRoot(root: String, word: String): Boolean {
