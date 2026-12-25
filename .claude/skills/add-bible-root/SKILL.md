@@ -105,7 +105,9 @@ and writes `<dir>/report.json` with a category per root: `same`, `index_fix`, `v
 
 **Never rewrite verse sets from an audit.** Many file names are not the query that built them.
 `אנש` holds 3,025 occurrences, and Dicta returns 76 for "אנש". `הימ`, `אבה` and `שכל` were
-built the same way, with a different query or deliberate curation. Only these changes are safe:
+built the same way, with a different query or deliberate curation. Three more were curated with the
+user on 2026-12-25: `שמ` is the noun שֵׁם (with the person שם, without שָׁם "there"), and `שימ` and `שומ` hold the
+same list on purpose, because people search for both spellings of the verb; only `שומ` also has השומים (במדבר יא:ה). Only these changes are safe:
 a verse that is in both versions, has the same number of words, and where each old index points
 at a neighboring word (≤3 away) that is not one of the Dicta hit words. Then apply only those
 index changes and keep everything else in the file. The first full audit (2026-09-23) fixed
