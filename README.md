@@ -31,7 +31,9 @@ tools/                                Kotlin: rebuilds roots-index.json and chec
 - Root files are UTF-16 BE with a BOM. File names never use final letters (`כספ.json`).
 
 After adding or changing a root, run `./gradlew -q :tools:run --args=index` and commit
-`roots-index.json` with it. `./gradlew -q :tools:run --args=check` checks every root against `text/`.
+`roots-index.json` with it. `./gradlew -q :tools:run --args=check` checks every root against `text/`:
+that the verse and the words exist, and that each word looks like a word of its root (exceptions are
+listed in `tools/irregular-words.txt`).
 
 
 ## License

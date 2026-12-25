@@ -15,8 +15,10 @@ import kotlin.system.exitProcess
  *   ./gradlew -q :tools:run --args="check ספק שפק" check only these roots
  *
  * roots-index.json maps each root file name to its letter folder, total and diff_verses.
- * `check` fails (exit code 1) if a verse does not exist in text/, a word index is out of range,
- * total/diff_verses do not match the list, or the index is out of date.
+ * `check` fails (exit code 1) if a verse does not exist in text/, a word index is out of range or
+ * points at a word that does not look like one of the root (see WordFit.kt), the verses or words are not
+ * in order, total/diff_verses do not match the list, formatted/ differs from minified/, or the index is
+ * out of date.
  *
  * Words are counted the way the root files were built (add_root.py, AppText._words): split on
  * whitespace (including NBSP) and makaf; a token with no Hebrew letter (a paseq, or the NBSP gap
@@ -29,7 +31,9 @@ private val LETTER = Regex("[א-ת]")
 
 class RootFile(val name: String, val letter: String, val total: Int, val diffVerses: Int, val list: List<Occurrence>)
 
-class Occurrence(val b: Int, val c: Int, val v: Int, val w: List<Int>)
+data class Occurrence(val b: Int, val c: Int, val v: Int, val w: List<Int>)
+
+private val VERSE_ORDER = compareBy<Occurrence>({ it.b }, { it.c }, { it.v })
 
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
@@ -51,8 +55,8 @@ fun decode(bytes: ByteArray): String =
         String(bytes, Charsets.UTF_8).removePrefix("﻿")
     }
 
-fun readRoots(): List<RootFile> =
-    File("minified").listFiles()!!.filter { it.isDirectory }.flatMap { dir ->
+fun readRoots(folder: String = "minified"): List<RootFile> =
+    File(folder).listFiles()!!.filter { it.isDirectory }.flatMap { dir ->
         dir.listFiles()!!.filter { it.name.endsWith(".json") }.map { file ->
             val json = Json.parseToJsonElement(decode(file.readBytes())).jsonObject
             RootFile(
@@ -79,23 +83,26 @@ fun indexJson(roots: List<RootFile>): String =
         """"${it.name}":{"letter":"${it.letter}","total":${it.total},"diff_verses":${it.diffVerses}}"""
     }
 
-fun wordCount(verse: String): Int {
-    var count = 0
+fun splitWords(verse: String): List<String> {
+    val words = mutableListOf<String>()
     for (token in TOKEN.findAll(verse)) {
-        if (count == 0 || LETTER.containsMatchIn(token.value)) count++
+        if (words.isEmpty() || LETTER.containsMatchIn(token.value)) words += token.value else words[words.lastIndex] += token.value
     }
-    return count
+    return words
 }
 
 fun check(only: Set<String>): Boolean {
     val text = (0 until 39).map { b ->
         Json.parseToJsonElement(File("text/$b.json").readText()).jsonArray.map { chapter ->
-            (chapter as JsonArray).map { wordCount(it.jsonPrimitive.content) }
+            (chapter as JsonArray).map { splitWords(it.jsonPrimitive.content) }
         }
     }
     val all = readRoots()
     val roots = if (only.isEmpty()) all else all.filter { it.name in only }
     (only - roots.map { it.name }.toSet()).forEach { println("no such root: $it") }
+    val formatted = readRoots("formatted").associateBy { it.name }
+    val irregular = readIrregularWords()
+    val irregularFound = mutableSetOf<Pair<String, String>>()
 
     val problems = mutableListOf<String>()
     var occurrences = 0
@@ -106,17 +113,43 @@ fun check(only: Set<String>): Boolean {
             problems += "${root.name}: total=${root.total} diff_verses=${root.diffVerses}, " +
                     "but the list has $words words in ${root.list.size} verses"
         }
+        val pretty = formatted[root.name]
+        if (pretty == null || pretty.total != root.total || pretty.diffVerses != root.diffVerses || pretty.list != root.list) {
+            problems += "${root.name}: formatted/ and minified/ differ"
+        }
+        root.list.zipWithNext().filter { (a, b) -> VERSE_ORDER.compare(a, b) >= 0 }.forEach { (_, o) ->
+            problems += "${root.name}: b=${o.b} c=${o.c} v=${o.v}: listed twice or out of order"
+        }
+        val letters = bareLetters(root.name)
         for (o in root.list) {
             occurrences += o.w.size
-            val count = text.getOrNull(o.b)?.getOrNull(o.c - 1)?.getOrNull(o.v - 1)
-            if (count == null) {
+            val verse = text.getOrNull(o.b)?.getOrNull(o.c - 1)?.getOrNull(o.v - 1)
+            if (verse == null) {
                 problems += "${root.name}: b=${o.b} c=${o.c} v=${o.v}: no such verse"
                 continue
             }
-            val bad = o.w.filter { it !in 1..count }
+            val (inRange, bad) = o.w.partition { it in 1..verse.size }
             if (bad.isNotEmpty()) {
-                problems += "${root.name}: b=${o.b} c=${o.c} v=${o.v}: w=$bad out of range (the verse has $count words)"
+                problems += "${root.name}: b=${o.b} c=${o.c} v=${o.v}: w=$bad out of range (the verse has ${verse.size} words)"
             }
+            if (o.w != o.w.distinct().sorted()) {
+                problems += "${root.name}: b=${o.b} c=${o.c} v=${o.v}: w=${o.w} repeats a word or is out of order"
+            }
+            for (w in inRange) {
+                val word = bareLetters(verse[w - 1])
+                if (fitsRoot(letters, word)) continue
+                if (word in irregular[root.name].orEmpty()) {
+                    irregularFound += root.name to word
+                } else {
+                    problems += "${root.name}: b=${o.b} c=${o.c} v=${o.v}: w=$w is $word, which does not look like a word of this root " +
+                            "(a wrong verse or index? if it is right, add it to $IRREGULAR_WORDS)"
+                }
+            }
+        }
+    }
+    if (only.isEmpty()) {
+        for ((root, words) in irregular) for (word in words) {
+            if (root to word !in irregularFound) problems += "$IRREGULAR_WORDS: $root: $word is not needed"
         }
     }
     val index = File(INDEX).takeIf { it.exists() }?.readText().orEmpty()
