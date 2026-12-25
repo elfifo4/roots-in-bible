@@ -69,7 +69,7 @@ def dicta_query(root: str) -> str:
 
 
 def normalize_root(root: str) -> str:
-    """Existing files never use final letters (כספ, סלמ); keep a sin/shin dot if given (שׂה)."""
+    """Existing files never use final letters (כספ, סלמ); keep a sin/shin dot if given, which is only for a name clash."""
     return root.translate(FINALS)
 
 
@@ -353,7 +353,7 @@ def parse_assign(spec: str) -> tuple[tuple[int, int, int, int | None], str]:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", action="append", required=True,
-                    help="root to create (repeat for a ס/שׂ-style split); e.g. ספק, שׂה")
+                    help="root to create (repeat for a ס/שׂ-style split); e.g. ספק, שק (a sin/shin dot only for a name clash)")
     ap.add_argument("--query", action="append",
                     help="Dicta query (repeatable, results are merged); default: each --root")
     ap.add_argument("--assign", action="append", default=[],

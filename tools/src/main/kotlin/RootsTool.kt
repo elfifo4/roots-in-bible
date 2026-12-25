@@ -15,10 +15,10 @@ import kotlin.system.exitProcess
  *   ./gradlew -q :tools:run --args="check ספק שפק" check only these roots
  *
  * roots-index.json maps each root file name to its letter folder, total and diff_verses.
- * `check` fails (exit code 1) if a file name has a final letter, a verse does not exist in text/, a word index is out of range or
- * points at a word that does not look like one of the root (see WordFit.kt), the verses or words are not
- * in order, total/diff_verses do not match the list, formatted/ differs from minified/, a file is not in the
- * encoding the app reads, or the index is out of date.
+ * `check` fails (exit code 1) if a file name has a final letter or a needless dot, a verse does not exist
+ * in text/, a word index is out of range or points at a word that does not look like one of the root (see
+ * WordFit.kt), the verses or words are not in order, total/diff_verses do not match the list, formatted/
+ * differs from minified/, a file is not in the encoding the app reads, or the index is out of date.
  *
  * Words are counted the way the root files were built (add_root.py, AppText._words): split on
  * whitespace (including NBSP) and makaf; a token with no Hebrew letter (a paseq, or the NBSP gap
@@ -135,6 +135,14 @@ fun check(only: Set<String>): Boolean {
         if (!root.name.startsWith(root.letter)) problems += "${root.name}: in folder ${root.letter}"
         if (hasFinalLetter(root.name)) {
             problems += "${root.name}: a file name has no final letters (כספ), and the app asks for ${withoutFinalLetters(root.name)}.json"
+        }
+        val plainName = root.name.filter { it in 'א'..'ת' }
+        if (plainName != root.name) {
+            val plain = all.find { it.name == plainName }
+            if (plain == null || plain.list == root.list) {
+                problems += "${root.name}: a dot in a file name is only for a root that differs from $plainName.json, " +
+                        if (plain == null) "which does not exist" else "and the two hold the same list"
+            }
         }
         if (bareLetters(root.root) != bareLetters(root.name)) problems += "${root.name}: the file says its root is ${root.root}"
         if (root.list.isEmpty()) problems += "${root.name}: no occurrences"

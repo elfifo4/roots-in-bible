@@ -490,7 +490,7 @@
         else location.hash = hash;
     }
 
-    /** "#פקד", "#פקד" with a final letter or nikud, "#שה" for שׂה: any spelling that names one root. */
+    /** "#פקד", "#פקד" with a final letter or nikud, "#שׂק" for שק: any spelling that names one root. */
     function resolve(hash) {
         const raw = decodeURIComponent(hash.replace(/^#/, "")).trim();
         if (!raw) return null;
