@@ -22,7 +22,9 @@ for you (see below).
 - `total` is the total number of words (sum of all `w`). `diff_verses` is the number of verses.
 - Encoding is **UTF-16 BE with a BOM**, and the file ends with a newline (`00 0a`). Key order is total, root, diff_verses, list.
 - File names never use final letters (`כספ.json`, `סלמ.json`). A sin/shin dot is kept only to
-  prevent a name clash (`שׂה.json`).
+  prevent a name clash, so today no name has one (`שק.json`, `שה.json`): the app asks for the root as it is
+  typed, and √שק would not find `שׂק.json`. For such a root run the script with the plain name and drop the
+  hits of the other letter with `--assign`.
 
 The script handles all of this. **Don't write these files by hand**, and don't edit them in
 GitHub's web editor: it saves them as UTF-8, which the app can't read (that's how `אבב` and `שמח`
@@ -102,7 +104,7 @@ and writes `<dir>/report.json` with a category per root: `same`, `index_fix`, `v
 `unresolved`, or `error`.
 
 **Never rewrite verse sets from an audit.** Many file names are not the query that built them.
-`אנש` holds 3,025 occurrences, and Dicta returns 76 for "אנש". `הימ`, `אבה`, `שׂה` and `שכל` were
+`אנש` holds 3,025 occurrences, and Dicta returns 76 for "אנש". `הימ`, `אבה` and `שכל` were
 built the same way, with a different query or deliberate curation. Only these changes are safe:
 a verse that is in both versions, has the same number of words, and where each old index points
 at a neighboring word (≤3 away) that is not one of the Dicta hit words. Then apply only those
@@ -147,6 +149,5 @@ probably mistakes that came with the original data (√בית on תעצבו), ke
 them is the user's call.
 
 What the check cannot see: a word of another root that does contain the letters. Many files were built by
-matching letters and hold such words (√לשמ on שלשים, √ברמ on הדברים, √תהה on תהיה), and `שׂה` and `שׂק`
-hold one and the same list, mostly of שום and שם. A shift by one inside a verse is reported about 97 times
+matching letters and hold such words (√לשמ on שלשים, √ברמ on הדברים, √תהה on תהיה). A shift by one inside a verse is reported about 97 times
 in 100; what slips through is mostly in roots with at most one strong letter (הוא, יונ).
