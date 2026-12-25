@@ -137,8 +137,12 @@ fun check(only: Set<String>): Boolean {
             problems += "${root.name}: a file name has no final letters (כספ), and the app asks for ${withoutFinalLetters(root.name)}.json"
         }
         val plainName = root.name.filter { it in 'א'..'ת' }
-        if (plainName != root.name && plainName !in names) {
-            problems += "${root.name}: a dot in a file name is only for a clash with $plainName.json, which does not exist"
+        if (plainName != root.name) {
+            val plain = all.find { it.name == plainName }
+            if (plain == null || plain.list == root.list) {
+                problems += "${root.name}: a dot in a file name is only for a root that differs from $plainName.json, " +
+                        if (plain == null) "which does not exist" else "and the two hold the same list"
+            }
         }
         if (bareLetters(root.root) != bareLetters(root.name)) problems += "${root.name}: the file says its root is ${root.root}"
         if (root.list.isEmpty()) problems += "${root.name}: no occurrences"
