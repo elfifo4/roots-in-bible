@@ -15,7 +15,7 @@ import kotlin.system.exitProcess
  *   ./gradlew -q :tools:run --args="check ספק שפק" check only these roots
  *
  * roots-index.json maps each root file name to its letter folder, total and diff_verses.
- * `check` fails (exit code 1) if a verse does not exist in text/, a word index is out of range or
+ * `check` fails (exit code 1) if a file name has a final letter, a verse does not exist in text/, a word index is out of range or
  * points at a word that does not look like one of the root (see WordFit.kt), the verses or words are not
  * in order, total/diff_verses do not match the list, formatted/ differs from minified/, a file is not in the
  * encoding the app reads, or the index is out of date.
