@@ -133,6 +133,9 @@ fun check(only: Set<String>): Boolean {
     var occurrences = 0
     for (root in roots) {
         if (!root.name.startsWith(root.letter)) problems += "${root.name}: in folder ${root.letter}"
+        if (hasFinalLetter(root.name)) {
+            problems += "${root.name}: a file name has no final letters (כספ), and the app asks for ${withoutFinalLetters(root.name)}.json"
+        }
         if (bareLetters(root.root) != bareLetters(root.name)) problems += "${root.name}: the file says its root is ${root.root}"
         if (root.list.isEmpty()) problems += "${root.name}: no occurrences"
         val words = root.list.sumOf { it.w.size }
